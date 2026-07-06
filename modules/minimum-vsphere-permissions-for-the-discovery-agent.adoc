@@ -1,0 +1,89 @@
+:_mod-docs-content-type: REFERENCE
+
+[id="minimum-vsphere-permissions-for-the-discovery-agent"]
+= Minimum vSphere permissions for the discovery agent
+
+[role="_abstract"]
+The assisted migration agent validates the vSphere privileges of the credentials you provide before it attempts each operation. If a required privilege is missing, the agent reports the operation as unavailable rather than failing mid-run. You can create one custom vSphere role per operation mode, or a single combined role that enables all three.
+
+The following tables list the minimum privileges per mode. Grant each role at the *datacenter* level and propagate to child objects unless noted otherwise.
+
+.Inventory collection (read-only scan)
+[cols="1,2",options="header"]
+|===
+|Privilege |Purpose
+
+|`System.Read`
+|Read inventory objects (VMs, hosts, datastores, networks).
+
+|`System.View`
+|View objects in the vSphere inventory tree.
+|===
+
+Assign this role on the datacenter and propagate to all four root folders (VM, Host, Datastore, Network).
+
+.Deep inspection (snapshot-based disk analysis)
+[cols="1,2",options="header"]
+|===
+|Privilege |Purpose
+
+|`System.Read`
+|Required for inventory access (same as collection).
+
+|`System.View`
+|Required for inventory access (same as collection).
+
+|`VirtualMachine.State.CreateSnapshot`
+|Create a temporary snapshot of the VM for disk analysis.
+
+|`VirtualMachine.State.RemoveSnapshot`
+|Remove the snapshot after analysis completes.
+|===
+
+The collection privileges (`System.Read`, `System.View`) must be granted at the datacenter level. The snapshot privileges can be scoped to the VM folder only.
+
+.OVA appliance deployment (forecaster benchmarks)
+[cols="1,2",options="header"]
+|===
+|Privilege |Purpose
+
+|`System.Read`
+|Required for inventory access (same as collection).
+
+|`System.View`
+|Required for inventory access (same as collection).
+
+|`Datastore.AllocateSpace`
+|Allocate storage for the deployed VM disks.
+
+|`Datastore.Browse`
+|Browse datastore contents during deployment.
+
+|`Datastore.DeleteFile`
+|Clean up temporary files after deployment.
+
+|`Datastore.FileManagement`
+|Manage files on the datastore during OVA import.
+
+|`VirtualMachine.Inventory.Create`
+|Register the deployed VM in the inventory.
+
+|`VirtualMachine.Inventory.Delete`
+|Remove the benchmark VM after completion.
+
+|`VirtualMachine.Provisioning.Clone`
+|Clone or deploy the OVA template.
+
+|`VirtualMachine.Interact.PowerOn`
+|Power on the deployed VM.
+
+|`VirtualMachine.Config.AddRemoveDevice`
+|Configure virtual hardware on the deployed VM.
+|===
+
+Assign this role at the datacenter level and propagate to all four root folders (VM, Host, Datastore, Network).
+
+[NOTE]
+====
+If you need only inventory collection, the two `System.*` privileges are sufficient. Add the snapshot privileges when you want deep disk inspection, and the full set when you deploy the agent as an OVA appliance with forecaster benchmarks.
+====
